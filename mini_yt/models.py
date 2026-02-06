@@ -10,6 +10,7 @@ class TimeStampModel(models.Model):
 class Post(TimeStampModel):
     title = title=models.CharField(max_length=200)
     thumbnail = models.ImageField(upload_to="thumbnails/%Y/%m/%d",blank=False)
+    video_file = models.FileField(upload_to="videos/%Y/%m/%d", blank=False)
     channel_name = models.ForeignKey("auth.User", on_delete=models.CASCADE)
     views_count = models.PositiveIntegerField(default=0)
     posted_at=models.DateTimeField(null=True,blank=True)
