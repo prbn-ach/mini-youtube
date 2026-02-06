@@ -6,5 +6,7 @@ urlpatterns = [
     path("post-detail/<int:pk>/",views.PostDetailView.as_view(),name="post-detail"),
     path("like/<int:pk>/", views.like_post, name="like"),
     path("dislike/<int:pk>/", views.dislike_post, name="dislike"),
-    # path("subscribe/<int:pk>/", views.subscribe, name="subscribe"),
+    path("upload/",views.VideoUploadView.as_view(),name="upload"),
+    path('subscribe/<int:user_id>/', views.toggle_subscribe, name='toggle-subscribe'),
+    path('channel/<int:pk>/', views.ChannelDetailView.as_view(), name='channel-detail'),
 ]

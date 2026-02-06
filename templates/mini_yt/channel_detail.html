@@ -1,0 +1,46 @@
+{% extends 'mini_yt/base.html' %}
+
+{% block content %}
+<div class="channel-header" style="text-align: center; padding: 20px; border-bottom: 1px solid #ccc;">
+    {% if channel_user.userprofile.profile_picture %}
+        <img src="{{ channel_user.userprofile.profile_picture.url }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
+    {% else %}
+        <div style="width: 150px; height: 150px; background: gray; border-radius: 50%; margin: 0 auto;"></div>
+    {% endif %}
+
+    <h1>{{ channel_user.username }}</h1>
+    
+    <p><strong>{{ channel_user.userprofile.followers.count }}</strong> Subscribers</p>
+    
+    <p style="max-width: 600px; margin: 0 auto;">{{ channel_user.userprofile.biography }}</p>
+
+    {% if user.is_authenticated and user != channel_user %}
+        <a href="{% url 'toggle-subscribe' channel_user.id %}" class="btn btn-danger">
+            {% if channel_user.userprofile in user.userprofile.following.all %}
+                <button>Unsubscribe</button>
+            {% else %}
+                <button>Subscribe</button>
+            {% endif %}
+        </a>
+    {% endif %}
+</div>
+
+<div class="channel-videos" style="margin-top: 30px;">
+    <h3>Videos</h3>
+    <div class="video-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
+        {% for video in channel_videos %}
+            <div class="video-card" style="width: 250px;">
+                <a href="{% url 'post-detail' video.pk %}">
+                    <img src="{{ video.thumbnail.url }}" width="400" alt="{{ post.title }}">
+                    <video src="{{ video.video.url }}" width="100%"></video>
+                    
+                    <strong>{{ video.title }}</strong>
+                </a>
+                <p>{{ video.views_count }} views • {{ video.posted_at|timesince }} ago</p>
+            </div>
+        {% empty %}
+            <p>This channel has no videos yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

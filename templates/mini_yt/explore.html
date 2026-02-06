@@ -5,7 +5,11 @@
     <div class="video-card">
     <img src="{{ post.thumbnail.url }}" width="400" alt="{{ post.title }}">
     <h2>{{ post.title }}</h2>
-    <p><img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}</p>
+    <a href="{% url 'channel-detail' post.channel_name.pk %}">
+        <p>
+            <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}
+        </p>
+    </a>
     <p>Views: {{ post.views_count }} • {{ post.posted_at|timesince }} ago</p>
 </div>
 <hr></a>

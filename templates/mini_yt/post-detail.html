@@ -11,7 +11,19 @@
     <span>Views: {{ post.views_count }}</span>
     <span><a href="{%url 'like' post.pk%}"><button>👍</button></a> {{ post.like_count }}</span>
     <span><a href="{%url 'dislike' post.pk%}"><button>👎</button></a> {{ post.dislike_count }}</span>
+    <div class="channel-info">
+    {% if user.is_authenticated and user != post.channel_name %}
+        <a href="{% url 'toggle-subscribe' post.channel_name.id %}" class="btn btn-danger">
+            {% if post.channel_name.userprofile in user.userprofile.following.all %}
+                <button>Unsubscribe</button>
+            {% else %}
+                <button>Subscribe</button>
+            {% endif %}
+        </a>
+    {% endif %}
     
+    <p>{{ post.channel_name.userprofile.followers.count }} Subscribers</p>
+</div>
 <hr>
 <p>{{ post.description }}</p>
 {% endblock content %}

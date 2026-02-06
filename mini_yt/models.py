@@ -22,8 +22,14 @@ class Post(TimeStampModel):
 class UserProfile(TimeStampModel):
     channel_name = models.OneToOneField("auth.User",on_delete=models.CASCADE)
     profile_picture = models.ImageField(upload_to="profile_pictures/%Y/%m/%d", blank=False)
-    subscription_count = models.PositiveIntegerField(default=0)
     biography = models.TextField()
+    following = models.ManyToManyField(
+        'self', 
+        related_name='followers', 
+        symmetrical=False, 
+        blank=True
+    )
+    
     def __str__(self):
         return self.channel_name.username
 class Comment(TimeStampModel):
