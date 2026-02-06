@@ -14,10 +14,23 @@ from django.core.paginator import PageNotAnInteger, Paginator
 from django.db.models import Q
 
 # Create your views here.
-class ExploreView(TemplateView):
+class ExploreView(ListView):
+    model = Post
     template_name = "mini_yt/explore.html"
+    context_object_name = "posts"
+    paginate_by = 3
+    def get_queryset(self):
+        return Post.objects.filter(
+            posted_at__isnull=False).order_by("-posted_at")
+class PostDetailView(DetailView):
+    model = Post
+    template_name = "mini_yt/explore.html"
+    context_object_name = "posts"
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["posts"] = Post.objects.filter(published_at__isnull=False, status="active").order_by("-published_at","-views_count")
+        self.object = self.get_object()
+        current_post = self.object
+        current_post.views_count +=1
+        current_post.save()
         return context
     

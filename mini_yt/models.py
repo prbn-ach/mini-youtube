@@ -8,7 +8,7 @@ class TimeStampModel(models.Model):
         abstract = True
 
 class Post(TimeStampModel):
-    title = title=models.CharField(max_length=200)
+    title = models.CharField(max_length=200)
     thumbnail = models.ImageField(upload_to="thumbnails/%Y/%m/%d",blank=False)
     video_file = models.FileField(upload_to="videos/%Y/%m/%d", blank=False)
     channel_name = models.ForeignKey("auth.User", on_delete=models.CASCADE)
@@ -23,6 +23,7 @@ class Post(TimeStampModel):
 class UserProfile(TimeStampModel):
     channel_name = models.OneToOneField("auth.User",on_delete=models.CASCADE)
     profile_picture = models.ImageField(upload_to="profile_pictures/%Y/%m/%d", blank=False)
+    subscription_count = models.PositiveIntegerField(default=0)
     biography = models.TextField()
     def __str__(self):
         return self.channel_name.username
