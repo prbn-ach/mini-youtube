@@ -1,0 +1,17 @@
+{% extends 'mini_yt/base.html' %}
+{% block content %}
+    <video width="100%" height="50%" controls>
+        <source src="{{ post.video_file.url }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <h2>{{post.title}}</h2>
+    <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">
+    <p>{{post.channel_name}}</p>
+    <div class="stats">
+    <span>Views: {{ post.views_count }}</span>
+    <span><a href="{%url 'like' post.pk%}"><button>👍</button></a> {{ post.like_count }}</span>
+    <span><a href="{%url 'dislike' post.pk%}"><button>👎</button></a> {{ post.dislike_count }}</span>
+    
+<hr>
+<p>{{ post.description }}</p>
+{% endblock content %}

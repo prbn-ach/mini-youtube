@@ -1,13 +1,15 @@
 {%extends "mini_yt/base.html"%}
 {%block content%}
 {% for post in posts %}
-<div class="video-card">
+<a href="{%url 'post-detail' post.pk%}">
+    <div class="video-card">
     <img src="{{ post.thumbnail.url }}" width="400" alt="{{ post.title }}">
     <h2>{{ post.title }}</h2>
-    <p>Channel: {{ post.channel_name.username }}</p>
+    <p><img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}</p>
     <p>Views: {{ post.views_count }} • {{ post.posted_at|timesince }} ago</p>
 </div>
-<hr>
+<hr></a>
+
 {% endfor %}
 
 {% endblock content%}

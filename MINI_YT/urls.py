@@ -23,6 +23,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include("mini_yt.urls")),
+    path("accounts/", include("accounts.urls")),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,29 @@
+{% extends 'mini_yt/base.html' %}
+{%block content%}
+<nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #f9f9f9; border-bottom: 1px solid #ddd;">
+    
+    <div class="nav-left">
+        <a href="{% url 'explore' %}" style="text-decoration: none; font-weight: bold; color: red; font-size: 1.5rem;">
+            <span>📺</span> MiniYT
+        </a>
+        <a href="#" style="margin-left: 20px; text-decoration: none; color: black;">Subscriptions</a>
+    </div>
+
+    <div class="nav-center">
+        <form action="{% url 'explore' %}" method="GET">
+            <input type="text" name="q" placeholder="Search title..." style="padding: 5px; width: 300px;">
+            <button type="submit">🔍</button>
+        </form>
+    </div>
+
+    <div class="nav-right">
+        {% if user.is_authenticated %}
+            <span style="margin-right: 15px;">Hi, {{ user.username }}</span>
+            <a href="{% url 'logout' %}" style="text-decoration: none; color: blue;">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}" style="text-decoration: none; color: blue; margin-right: 10px;">Login</a>
+            <a href="{% url 'register' %}" style="text-decoration: none; color: green;">Register</a>
+        {% endif %}
+    </div>
+</nav>
+{% endblock content%}

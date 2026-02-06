@@ -12,8 +12,11 @@ from django.views.generic.edit import FormMixin
 from django.http import JsonResponse
 from django.core.paginator import PageNotAnInteger, Paginator
 from django.db.models import Q
-
+from django.shortcuts import get_object_or_404, redirect
 # Create your views here.
+
+
+
 class ExploreView(ListView):
     model = Post
     template_name = "mini_yt/explore.html"
@@ -21,11 +24,11 @@ class ExploreView(ListView):
     paginate_by = 3
     def get_queryset(self):
         return Post.objects.filter(
-            posted_at__isnull=False).order_by("-posted_at")
+            posted_at__isnull=False).order_by("-posted_at","views_count")
 class PostDetailView(DetailView):
     model = Post
-    template_name = "mini_yt/explore.html"
-    context_object_name = "posts"
+    template_name = "mini_yt/post-detail.html"
+    context_object_name = "post"
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         self.object = self.get_object()
@@ -33,4 +36,15 @@ class PostDetailView(DetailView):
         current_post.views_count +=1
         current_post.save()
         return context
+def like_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    post.like_count += 1
+    post.save()
+    return redirect('post-detail', pk=pk)
+def dislike_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    post.dislike_count += 1
+    post.save()
+    return redirect('post-detail', pk=pk)
+  
     

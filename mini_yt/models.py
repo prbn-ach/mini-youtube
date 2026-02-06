@@ -14,7 +14,6 @@ class Post(TimeStampModel):
     channel_name = models.ForeignKey("auth.User", on_delete=models.CASCADE)
     views_count = models.PositiveIntegerField(default=0)
     posted_at=models.DateTimeField(null=True,blank=True)
-    subscription_count = models.PositiveIntegerField(default=0)
     like_count = models.PositiveIntegerField(default=0)
     dislike_count = models.PositiveIntegerField(default=0)
     description = models.TextField()
