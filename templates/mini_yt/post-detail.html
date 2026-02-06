@@ -5,14 +5,33 @@
         Your browser does not support the video tag.
     </video>
     <h2>{{post.title}}</h2>
-    <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">
-    <p>{{post.channel_name}}</p>
-    <div class="stats">
-    <span>Views: {{ post.views_count }}</span>
-    <span><a href="{%url 'like' post.pk%}"><button>👍</button></a> {{ post.like_count }}</span>
-    <span><a href="{%url 'dislike' post.pk%}"><button>👎</button></a> {{ post.dislike_count }}</span>
+    <a href="{%url 'channel-detail' post.channel_name.pk%}">
+        <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">
+        <p>{{post.channel_name}}</p>
+    </a>
+    <div class="interactions">
+        <span>👁 {{ post.total_views }} Views</span>
+        
+        <a href="{% url 'toggle-like' post.pk %}" class="btn">
+            {% if user in post.liked_by.all %}
+                👍 <strong>Liked</strong>
+            {% else %}
+                👍 Like
+            {% endif %}
+            ({{ post.total_likes }})
+        </a>
+
+        <a href="{% url 'toggle-dislike' post.pk %}" class="btn">
+            {% if user in post.disliked_by.all %}
+                👎 <strong>Disliked</strong>
+            {% else %}
+                👎 Dislike
+            {% endif %}
+            ({{ post.total_dislikes }})
+        </a>
+    </div>
     <div class="channel-info">
-    {% if user.is_authenticated and user != post.channel_name %}
+        {% if user.is_authenticated and user != post.channel_name %}
         <a href="{% url 'toggle-subscribe' post.channel_name.id %}" class="btn btn-danger">
             {% if post.channel_name.userprofile in user.userprofile.following.all %}
                 <button>Unsubscribe</button>
@@ -20,8 +39,8 @@
                 <button>Subscribe</button>
             {% endif %}
         </a>
-    {% endif %}
-    
+        {% endif %}
+    </div>
     <p>{{ post.channel_name.userprofile.followers.count }} Subscribers</p>
 </div>
 <hr>

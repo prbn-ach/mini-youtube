@@ -17,6 +17,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from .forms import VideoUploadForm
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 # Create your views here.
 
 
@@ -27,28 +28,76 @@ class ExploreView(ListView):
     context_object_name = "posts"
     paginate_by = 4
     def get_queryset(self):
-        return Post.objects.all().order_by("-views_count","-posted_at")
+        # We 'annotate' each post with a count of its viewed_by relationship
+        return Post.objects.annotate(
+            num_views=Count('viewed_by')
+        ).order_by("-num_views", "-posted_at")
 class PostDetailView(DetailView):
     model = Post
     template_name = "mini_yt/post-detail.html"
     context_object_name = "post"
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        self.object = self.get_object()
-        current_post = self.object
-        current_post.views_count +=1
-        current_post.save()
-        return context
+    def get_object(self):   
+        obj = super().get_object()
+        if self.request.user.is_authenticated:
+            # This only adds the user once. 
+            # If they refresh, they are already in the list, so count stays same.
+            obj.viewed_by.add(self.request.user)
+        return obj
+@login_required
 def like_post(request, pk):
     post = get_object_or_404(Post, pk=pk)
-    post.like_count += 1
-    post.save()
+    user = request.user
+
+    if user in post.liked_by.all():
+        # If they already liked it, clicking again "un-likes" it
+        post.liked_by.remove(user)
+    else:
+        # Add the like and ensure the dislike is removed (mutual exclusivity)
+        post.liked_by.add(user)
+        post.disliked_by.remove(user)
+
     return redirect('post-detail', pk=pk)
+
+@login_required
 def dislike_post(request, pk):
     post = get_object_or_404(Post, pk=pk)
-    post.dislike_count += 1
-    post.save()
+    user = request.user
+
+    if user in post.disliked_by.all():
+        # If they already disliked it, clicking again removes it
+        post.disliked_by.remove(user)
+    else:
+        # Add the dislike and ensure the like is removed
+        post.disliked_by.add(user)
+        post.liked_by.remove(user)
+
     return redirect('post-detail', pk=pk)
+
+@login_required
+def toggle_like(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    user = request.user
+
+    if user in post.liked_by.all():
+        post.liked_by.remove(user)
+    else:
+        post.liked_by.add(user)
+        post.disliked_by.remove(user) # Remove dislike if it exists
+
+    return redirect(request.META.get('HTTP_REFERER', 'explore'))
+
+@login_required
+def toggle_dislike(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    user = request.user
+
+    if user in post.disliked_by.all():
+        post.disliked_by.remove(user)
+    else:
+        post.disliked_by.add(user)
+        post.liked_by.remove(user) # Remove like if it exists
+
+    return redirect(request.META.get('HTTP_REFERER', 'explore'))
 class VideoUploadView(LoginRequiredMixin, View):
     def get(self, request):
         form = VideoUploadForm()

@@ -10,7 +10,7 @@
             <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}
         </p>
     </a>
-    <p>Views: {{ post.views_count }} • {{ post.posted_at|timesince }} ago</p>
+    <p>Views: {{ post.total_views }} • {{ post.posted_at|timesince }} ago</p>
 </div>
 <hr></a>
 
