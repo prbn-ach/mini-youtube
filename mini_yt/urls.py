@@ -11,4 +11,5 @@ urlpatterns = [
     path('channel/<int:pk>/', views.ChannelDetailView.as_view(), name='channel-detail'),
     path('like/<int:pk>/', views.toggle_like, name='toggle-like'),
     path('dislike/<int:pk>/', views.toggle_dislike, name='toggle-dislike'),
+    path('subscriptions/', views.SubscriptionFeedView.as_view(), name='subscriptions-feed'),
 ]

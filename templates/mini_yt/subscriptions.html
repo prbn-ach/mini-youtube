@@ -1,0 +1,24 @@
+{% extends 'mini_yt/base.html' %}
+
+{% block content %}
+    <h2>Your Subscriptions</h2>
+    <hr>
+    
+    <div class="video-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
+{% for post in posts %}
+<a href="{%url 'post-detail' post.pk%}">
+    <div class="video-card">
+    <img src="{{ post.thumbnail.url }}" width="400" alt="{{ post.title }}">
+    <h2>{{ post.title }}</h2>
+    <a href="{% url 'channel-detail' post.channel_name.pk %}">
+        <p>
+            <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}
+        </p>
+    </a>
+    <p>Views: {{ post.total_views }} • {{ post.posted_at|timesince }} ago</p>
+</div>
+<hr></a>
+
+{% endfor %}
+    </div>
+{% endblock %}

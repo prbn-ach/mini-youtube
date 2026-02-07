@@ -144,4 +144,18 @@ class ChannelDetailView(DetailView):
         # 'channel_name' matches the ForeignKey field in your Post model
         context['channel_videos'] = Post.objects.filter(channel_name=self.object).order_by('-posted_at')
         return context
-    
+class SubscriptionFeedView(LoginRequiredMixin, ListView):
+    model = Post
+    template_name = 'mini_yt/subscriptions.html'
+    context_object_name = 'posts'
+    paginate_by = 6
+
+    def get_queryset(self):
+        # 1. Get the current user's profile
+        user_profile = self.request.user.userprofile
+        
+        # 2. Get the list of channels (Users) you are following
+        subscribed_channels = user_profile.following.all().values_list('channel_name', flat=True)
+        
+        # 3. Filter posts where the author is in that list
+        return Post.objects.filter(channel_name__in=subscribed_channels).order_by('-posted_at')   
