@@ -8,13 +8,12 @@ from .models import Post,UserProfile
 # from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy,reverse
 from django.views.generic.edit import FormMixin
-# from .forms import CommentForm
 from django.http import JsonResponse
 from django.core.paginator import PageNotAnInteger, Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import VideoUploadForm
+from .forms import VideoUploadForm,CommentForm
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
@@ -32,17 +31,40 @@ class ExploreView(ListView):
         return Post.objects.annotate(
             num_views=Count('viewed_by')
         ).order_by("-num_views", "-posted_at")
+# mini_yt/views.py
+from django.shortcuts import redirect
+
 class PostDetailView(DetailView):
     model = Post
     template_name = "mini_yt/post-detail.html"
     context_object_name = "post"
-    def get_object(self):   
-        obj = super().get_object()
-        if self.request.user.is_authenticated:
-            # This only adds the user once. 
-            # If they refresh, they are already in the list, so count stays same.
-            obj.viewed_by.add(self.request.user)
-        return obj
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Pass the form to the template
+        context['comment_form'] = CommentForm()
+        # Fetch existing comments for this video
+        context['comments'] = self.object.comments.all().order_by('-created_at')
+        return context
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        
+        self.object = self.get_object()
+        form = CommentForm(request.POST)
+        
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = self.object  # Link to the video
+            
+            # FIX: Assign the user to the field name in your model
+            comment.channel_name = request.user 
+            
+            comment.save()
+            return redirect('post-detail', pk=self.object.pk)
+    
+        return self.get(request, *args, **kwargs)
 @login_required
 def like_post(request, pk):
     post = get_object_or_404(Post, pk=pk)

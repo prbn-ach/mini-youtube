@@ -43,6 +43,7 @@ class UserProfile(TimeStampModel):
     def __str__(self):
         return self.channel_name.username
 class Comment(TimeStampModel):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    # Added related_name='comments'
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments')
     channel_name = models.ForeignKey("auth.User", on_delete=models.CASCADE)
     content = models.TextField(default='')

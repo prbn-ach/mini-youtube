@@ -45,4 +45,25 @@
 </div>
 <hr>
 <p>{{ post.description }}</p>
+<hr>
+<h3>Comments</h3>
+
+{% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {{ comment_form.as_p }}
+        <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+{% else %}
+    <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+{% endif %}
+
+<div class="comment-list mt-4">
+    {% for comment in comments %}
+    <div class="comment">
+        <strong>{{ comment.channel_name.username }}</strong>
+        <p>{{ comment.content }}</p>
+    </div>
+    {% endfor %}
+</div>
 {% endblock content %}
