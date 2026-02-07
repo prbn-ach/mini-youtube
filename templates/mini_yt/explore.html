@@ -1,19 +1,52 @@
-{%extends "mini_yt/base.html"%}
-{%block content%}
-{% for post in posts %}
-<a href="{%url 'post-detail' post.pk%}">
-    <div class="video-card">
-    <img src="{{ post.thumbnail.url }}" width="400" alt="{{ post.title }}">
-    <h2>{{ post.title }}</h2>
-    <a href="{% url 'channel-detail' post.channel_name.pk %}">
-        <p>
-            <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">{{ post.channel_name.username }}
-        </p>
-    </a>
-    <p>Views: {{ post.total_views }} • {{ post.posted_at|timesince }} ago</p>
+{% extends "mini_yt/base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+  <div class="row g-4">
+
+    {% for post in posts %}
+    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+
+      <a href="{% url 'post-detail' post.pk %}">
+        <div class="video-card">
+
+          <img
+            src="{{ post.thumbnail.url }}"
+            class="img-fluid rounded"
+            alt="{{ post.title }}"
+          >
+
+          <h2 class="mt-2">
+            {{ post.title }}
+          </h2>
+
+          <div class="d-flex align-items-start channel-row mt-1">
+            <a href="{% url 'channel-detail' post.channel_name.pk %}">
+              <img
+                src="{{ post.channel_name.userprofile.profile_picture.url }}"
+                width="36"
+                height="36"
+                alt="{{ post.channel_name.username }}"
+              >
+            </a>
+            <div>
+              <div class="video-meta fw-medium">
+                {{ post.channel_name.username }}
+              </div>
+              <div class="video-meta">
+                {{ post.total_views }} views • {{ post.posted_at|timesince }} ago
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </a>
+
+    </div>
+    {% endfor %}
+
+  </div>
 </div>
-<hr></a>
 
-{% endfor %}
-
-{% endblock content%}
+{% endblock content %}

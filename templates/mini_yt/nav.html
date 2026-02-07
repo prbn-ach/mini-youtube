@@ -1,38 +1,53 @@
-{%block content%}
-<nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #f9f9f9; border-bottom: 1px solid #ddd;">
-    
-    <div class="nav-left">
-        <a href="{% url 'explore' %}" style="text-decoration: none; font-weight: bold; color: red; font-size: 1.5rem;">
-            <span>📺</span> MiniYT
-        </a>
-        <a href="{% url 'subscriptions-feed' %}" style="margin-left: 20px; text-decoration: none; color: black;">Subscriptions</a>
+<nav class="navbar navbar-light bg-white border-bottom px-4 py-2">
+  <div class="container-fluid d-flex align-items-center justify-content-between">
+
+    <!-- Left -->
+    <div class="d-flex align-items-center">
+      <a href="{% url 'explore' %}" class="fw-bold fs-4 text-danger me-4">
+        <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse4.mm.bing.net%2Fth%2Fid%2FOIP.WzwFrCDPOZqUqTdJgf3tWQHaH_%3Fpid%3DApi&f=1&ipt=74d4778e8a72e9b0f2373b6faaae6a5f0073282ad0296b12187242fc879d5a9b&ipo=images" width="40" alt="mini_yt">
+        MiniYT
+      </a>
+      <a href="{% url 'subscriptions-feed' %}" class="text-dark fw-medium">
+        Subscriptions
+      </a>
     </div>
 
-    <div class="nav-center">
-        <form action="{% url 'search' %}" method="get" style="display: flex;">
-            <input type="text" name="q" placeholder="Search titles..." value="{{ query }}">
-            <button type="submit">🔍</button>
-        </form>
-    </div>
-    <div class="nav-right">
-    {% if user.is_authenticated %}
-        <a href="{% url 'upload' %}" style="margin-right: 15px; text-decoration: none; font-size: 1.2rem;">
-            ➕ <span style="font-size: 1rem;">Create</span>
+    <!-- Center -->
+    <form action="{% url 'search' %}" method="get" class="d-flex" style="width: 40%;">
+      <input
+        class="form-control rounded-0 rounded-start"
+        type="text"
+        name="q"
+        placeholder="Search titles..."
+        value="{{ query }}"
+      >
+      <button class="btn btn-light border rounded-0 rounded-end" type="submit">
+        🔍
+      </button>
+    </form>
+
+    <!-- Right -->
+    <div class="d-flex align-items-center gap-3">
+      {% if user.is_authenticated %}
+        <a href="{% url 'upload' %}" class="fw-medium">
+          ➕ Create
         </a>
-    {% else %}
-    {% endif %}
-</div>
-    <div class="nav-right">
-        {% if user.is_authenticated %}
-              <span class="navbar-text me-3">Welcome, {{user.username}}!</span>
-              <form method="post" action="{%url 'logout'%}" class="d-inline">
-              {% csrf_token %}
-               <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
-              </form>
-        {% else %}
-            <a href="{% url 'login' %}" style="text-decoration: none; color: blue; margin-right: 10px;">Login</a>
-            <a href="{% url 'register' %}" style="text-decoration: none; color: green;">Register</a>
-        {% endif %}
+
+        <span class="text-muted small">
+          {{ user.username }}
+        </span>
+
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm">
+            Logout
+          </button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="text-primary">Login</a>
+        <a href="{% url 'register' %}" class="text-success">Register</a>
+      {% endif %}
     </div>
+
+  </div>
 </nav>
-{% endblock content%}

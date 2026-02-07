@@ -1,10 +1,25 @@
 {% extends 'mini_yt/base.html' %}
 
 {% block content %}
-    <h2>Upload Video</h2>
-    <form method="post" enctype="multipart/form-data">
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+
+      <h4 class="mb-4">Upload Video</h4>
+
+      <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border">
         {% csrf_token %}
+
         {{ form.as_p }}
-        <button type="submit">Publish Video</button>
-    </form>
+
+        <button type="submit" class="btn btn-primary mt-2">
+          Publish Video
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
 {% endblock %}

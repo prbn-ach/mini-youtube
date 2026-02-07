@@ -25,7 +25,6 @@ class ExploreView(ListView):
     model = Post
     template_name = "mini_yt/explore.html"
     context_object_name = "posts"
-    paginate_by = 4
     def get_queryset(self):
         # We 'annotate' each post with a count of its viewed_by relationship
         return Post.objects.annotate(
@@ -65,6 +64,17 @@ class PostDetailView(DetailView):
             return redirect('post-detail', pk=self.object.pk)
     
         return self.get(request, *args, **kwargs)
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        
+        # Check if the user is authenticated to track the view
+        if request.user.is_authenticated:
+            # .add() automatically handles duplicates (won't add the same user twice)
+            self.object.viewed_by.add(request.user)
+        
+        context = self.get_context_data(object=self.object)
+        context['comments'] = self.object.comments.all().order_by('-created_at')
+        return self.render_to_response(context)
 @login_required
 def like_post(request, pk):
     post = get_object_or_404(Post, pk=pk)

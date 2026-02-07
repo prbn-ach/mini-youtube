@@ -1,52 +1,66 @@
 {% extends 'mini_yt/base.html' %}
-
 {% block content %}
-<div class="channel-header" style="text-align: center; padding: 20px; border-bottom: 1px solid #ccc;">
+
+<div class="container">
+
+  <!-- Channel Header -->
+  <div class="text-center border-bottom pb-4 mb-4">
+
     {% if channel_user.userprofile.profile_picture %}
-        <img src="{{ channel_user.userprofile.profile_picture.url }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
+      <img src="{{ channel_user.userprofile.profile_picture.url }}"
+           class="rounded-circle mb-3"
+           width="140" height="140">
     {% else %}
-        <div style="width: 150px; height: 150px; background: gray; border-radius: 50%; margin: 0 auto;"></div>
+      <div class="rounded-circle bg-secondary mx-auto mb-3"
+           style="width:140px;height:140px;"></div>
     {% endif %}
 
-    <h1>{{ channel_user.username }}</h1>
-    
-    <p><strong>{{ channel_user.userprofile.followers.count }}</strong> Subscribers</p>
-    
-    <p style="max-width: 600px; margin: 0 auto;">{{ channel_user.userprofile.biography }}</p>
+    <h3 class="fw-semibold">{{ channel_user.username }}</h3>
+
+    <div class="text-muted mb-2">
+      <strong id="follower-count">{{ channel_user.userprofile.followers.count }}</strong> subscribers
+    </div>
+
+    <p class="mx-auto" style="max-width:600px;">
+      {{ channel_user.userprofile.biography }}
+    </p>
 
     {% if user.is_authenticated and user != channel_user %}
-    <div style="margin-top: 15px;">
-        <button id="sub-btn" 
-                data-userid="{{ channel_user.id }}" 
-                class="btn {% if channel_user.userprofile in user.userprofile.following.all %}btn-secondary{% else %}btn-danger{% endif %}">
-            <span id="sub-text">
-                {% if channel_user.userprofile in user.userprofile.following.all %}Unsubscribe{% else %}Subscribe{% endif %}
-            </span>
-        </button>
-    </div>
-{% endif %}
+      <button id="sub-btn"
+              data-userid="{{ channel_user.id }}"
+              class="btn {% if channel_user.userprofile in user.userprofile.following.all %}btn-secondary{% else %}btn-danger{% endif %}">
+        <span id="sub-text">
+          {% if channel_user.userprofile in user.userprofile.following.all %}
+            Unsubscribe
+          {% else %}
+            Subscribe
+          {% endif %}
+        </span>
+      </button>
+    {% endif %}
+  </div>
 
-<p><strong id="follower-count">{{ channel_user.userprofile.followers.count }}</strong> Subscribers</p>
+  <!-- Videos -->
+  <h5 class="mb-3">Videos</h5>
+
+  <div class="row g-4">
+    {% for video in channel_videos %}
+      <div class="col-lg-3 col-md-4 col-sm-6">
+        <a href="{% url 'post-detail' video.pk %}">
+          <img src="{{ video.thumbnail.url }}" class="img-fluid rounded mb-2">
+          <div class="fw-medium">{{ video.title }}</div>
+          <div class="video-meta">
+            {{ video.views_count }} views • {{ video.posted_at|timesince }} ago
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <p>This channel has no videos yet.</p>
+    {% endfor %}
+  </div>
+
 </div>
 
-<div class="channel-videos" style="margin-top: 30px;">
-    <h3>Videos</h3>
-    <div class="video-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
-        {% for video in channel_videos %}
-            <div class="video-card" style="width: 250px;">
-                <a href="{% url 'post-detail' video.pk %}">
-                    <img src="{{ video.thumbnail.url }}" width="400" alt="{{ post.title }}">
-                    <video src="{{ video.video.url }}" width="100%"></video>
-                    
-                    <strong>{{ video.title }}</strong>
-                </a>
-                <p>{{ video.views_count }} views • {{ video.posted_at|timesince }} ago</p>
-            </div>
-        {% empty %}
-            <p>This channel has no videos yet.</p>
-        {% endfor %}
-    </div>
-</div>
 <script>
     // Helper function
     async function sendRequest(url) {

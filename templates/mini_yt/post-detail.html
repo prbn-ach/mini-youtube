@@ -1,66 +1,99 @@
 {% extends 'mini_yt/base.html' %}
 {% block content %}
-        <video width="100%" height="50%" controls>
+
+    <div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+        <!-- Video -->
+        <div class="mb-3">
+            <video class="w-100 rounded" controls>
             <source src="{{ post.video_file.url }}" type="video/mp4">
             Your browser does not support the video tag.
-        </video>
-        
-        <h2>{{post.title}}</h2>
-        
-        <div class="channel-header" style="display: flex; align-items: center; gap: 15px;">
+            </video>
+        </div>
+
+        <!-- Title -->
+        <h4 class="fw-semibold">{{ post.title }}</h4>
+
+        <!-- Meta -->
+        <div class="video-meta mb-3">
+            {{ post.total_views }} views • {{ post.posted_at|timesince }} ago
+        </div>
+
+        <!-- Channel + Subscribe -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div class="d-flex align-items-center gap-3">
             <a href="{% url 'channel-detail' post.channel_name.pk %}">
-                <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" height="50" style="border-radius: 50%;">
+                <img src="{{ post.channel_name.userprofile.profile_picture.url }}"
+                    width="48" height="48" class="rounded-circle">
             </a>
             <div>
-                <strong>{{post.channel_name}}</strong>
-                <p><span id="follower-count">{{ post.channel_name.userprofile.followers.count }}</span> Subscribers</p>
+                <div class="fw-medium">{{ post.channel_name }}</div>
+                <div class="text-muted small">
+                <span id="follower-count">{{ post.channel_name.userprofile.followers.count }}</span> subscribers
+                </div>
+            </div>
             </div>
 
-            <button id="sub-btn" data-userid="{{ post.channel_name.id }}" class="btn {% if post.channel_name.userprofile in user.userprofile.following.all %}btn-secondary{% else %}btn-danger{% endif %}">
-                <span id="sub-text">
-                    {% if post.channel_name.userprofile in user.userprofile.following.all %}Unsubscribe{% else %}Subscribe{% endif %}
-                </span>
+            <button id="sub-btn"
+                    data-userid="{{ post.channel_name.id }}"
+                    class="btn {% if post.channel_name.userprofile in user.userprofile.following.all %}btn-secondary{% else %}btn-danger{% endif %}">
+            <span id="sub-text">
+                {% if post.channel_name.userprofile in user.userprofile.following.all %}
+                Unsubscribe
+                {% else %}
+                Subscribe
+                {% endif %}
+            </span>
             </button>
         </div>
 
-        <div class="interaction-bar" style="margin: 15px 0;">
-            <button id="like-btn" data-id="{{ post.pk }}" class="btn">
-                <span id="like-icon">{% if user in post.liked_by.all %}👍{% else %}Like{% endif %}</span> 
-                <span id="like-count">{{ post.total_likes }}</span>
+        <!-- Like / Dislike -->
+        <div class="d-flex gap-3 mb-4">
+            <button id="like-btn" data-id="{{ post.pk }}" class="btn btn-light">
+            <span id="like-icon">{% if user in post.liked_by.all %}👍{% else %}Like{% endif %}</span>
+            <span id="like-count">{{ post.total_likes }}</span>
             </button>
 
-            <button id="dislike-btn" data-id="{{ post.pk }}" class="btn">
-                <span id="dislike-icon">{% if user in post.disliked_by.all %}👎{% else %}Dislike{% endif %}</span>
-                <span id="dislike-count">{{ post.total_dislikes }}</span>
+            <button id="dislike-btn" data-id="{{ post.pk }}" class="btn btn-light">
+            <span id="dislike-icon">{% if user in post.disliked_by.all %}👎{% else %}Dislike{% endif %}</span>
+            <span id="dislike-count">{{ post.total_dislikes }}</span>
             </button>
         </div>
 
-        <hr>
-        <p>{{ post.description }}</p>
-        <hr>
+        <!-- Description -->
+        <div class="border rounded p-3 mb-4 bg-white">
+            {{ post.description }}
+        </div>
 
-        <hr>
-    <hr>
-    <h3>Comments</h3>
+        <!-- Comments -->
+        <h5 class="mb-3">Comments</h5>
 
-    {% if user.is_authenticated %}
-        <form id="comment-form" data-postid="{{ post.pk }}">
+        {% if user.is_authenticated %}
+            <form id="comment-form" data-postid="{{ post.pk }}" class="mb-4">
             {% csrf_token %}
-            <textarea name="content" id="comment-content" required></textarea>
-            <button type="submit">Comment</button>
-        </form>
-    {% else %}
-        <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
-    {% endif %}
+            <textarea class="form-control mb-2" id="comment-content" name="content" rows="3" required></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">Comment</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+        {% endif %}
 
-    <div id="display-comment-list" style="margin-top: 20px;"> 
-        {% for comment in comments %}
-            <div class="comment">
+        <div id="display-comment-list">
+            {% for comment in comments %}
+            <div class="mb-3 border-bottom pb-2">
                 <strong>{{ comment.channel_name.username }}</strong>
-                <p>{{ comment.content }}</p>
+                <p class="mb-1">{{ comment.content }}</p>
             </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
+
+        </div>
     </div>
+    </div>
+
         <script>
         console.log("Script loaded and running!");
 
