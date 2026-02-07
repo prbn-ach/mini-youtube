@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.views.generic import TemplateView,ListView,DetailView,CreateView,View
 from django.utils import timezone
 from datetime import timedelta
-from .models import Post,UserProfile
+from .models import Post,UserProfile,Comment
 # from newspaper.forms import ContactForm,NewsletterForm
 # from django.contrib import messages
 # from django.contrib.messages.views import SuccessMessageMixin
@@ -97,29 +97,62 @@ def dislike_post(request, pk):
 
 @login_required
 def toggle_like(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Login required'}, status=403)
     post = get_object_or_404(Post, pk=pk)
     user = request.user
-
     if user in post.liked_by.all():
         post.liked_by.remove(user)
+        liked = False
     else:
         post.liked_by.add(user)
         post.disliked_by.remove(user) # Remove dislike if it exists
-
-    return redirect(request.META.get('HTTP_REFERER', 'explore'))
+        liked = True
+    
+    return JsonResponse({
+        'liked': liked,
+        'likes_count': post.total_likes(),
+        'dislikes_count': post.total_dislikes(),
+    })
 
 @login_required
 def toggle_dislike(request, pk):
     post = get_object_or_404(Post, pk=pk)
     user = request.user
-
     if user in post.disliked_by.all():
         post.disliked_by.remove(user)
+        disliked = False
     else:
         post.disliked_by.add(user)
         post.liked_by.remove(user) # Remove like if it exists
+        disliked = True
 
-    return redirect(request.META.get('HTTP_REFERER', 'explore'))
+    return JsonResponse({
+        'disliked': disliked,
+        'likes_count': post.total_likes(),
+        'dislikes_count': post.total_dislikes(),
+    })
+
+@login_required
+def toggle_subscribe(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    my_profile = request.user.userprofile
+    target_profile = target_user.userprofile
+
+    if my_profile == target_profile:
+        return JsonResponse({'error': 'Self-sub forbidden'}, status=400)
+
+    if target_profile in my_profile.following.all():
+        my_profile.following.remove(target_profile)
+        is_subbed = False
+    else:
+        my_profile.following.add(target_profile)
+        is_subbed = True
+
+    return JsonResponse({
+        'is_subscribed': is_subbed,
+        'follower_count': target_profile.followers.count()
+    })
 class VideoUploadView(LoginRequiredMixin, View):
     def get(self, request):
         form = VideoUploadForm()
@@ -135,26 +168,7 @@ class VideoUploadView(LoginRequiredMixin, View):
             video_post.save()
             return redirect('explore')
         return render(request, 'mini_yt/upload.html', {'form': form})
-@login_required
-def toggle_subscribe(request, user_id):
-    # The person we want to subscribe to
-    target_user = get_object_or_404(User, id=user_id)
-    target_profile = target_user.userprofile
-    
-    # The person currently logged in
-    my_profile = request.user.userprofile
 
-    if my_profile == target_profile:
-        # Prevent users from subscribing to themselves
-        return redirect('post-detail', pk=...) # Or wherever they were
-
-    if target_profile in my_profile.following.all():
-        my_profile.following.remove(target_profile)
-    else:
-        my_profile.following.add(target_profile)
-
-    # Redirect back to the page we came from
-    return redirect(request.META.get('HTTP_REFERER', 'explore'))
 class ChannelDetailView(DetailView):
     model = User
     template_name = 'mini_yt/channel_detail.html'
@@ -193,3 +207,22 @@ def search_view(request):
         'results': results, 
         'query': query
     })
+@login_required
+def post_comment_ajax(request, pk):
+    if request.method == "POST":
+        post_obj = get_object_or_404(Post, pk=pk)
+        content = request.POST.get('content')
+        
+        if content:
+            comment = Comment.objects.create(
+                post=post_obj,
+                channel_name=request.user,
+                content=content
+            )
+            return JsonResponse({
+                'success': True,
+                'username': comment.channel_name.username,
+                'content': comment.content,
+                'created_at': "Just now"
+            })
+    return JsonResponse({'success': False}, status=400)

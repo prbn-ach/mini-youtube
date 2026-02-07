@@ -1,69 +1,155 @@
 {% extends 'mini_yt/base.html' %}
 {% block content %}
-    <video width="100%" height="50%" controls>
-        <source src="{{ post.video_file.url }}" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
-    <h2>{{post.title}}</h2>
-    <a href="{%url 'channel-detail' post.channel_name.pk%}">
-        <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" alt="{{ post.title }}">
-        <p>{{post.channel_name}}</p>
-    </a>
-    <div class="interactions">
-        <span>👁 {{ post.total_views }} Views</span>
+        <video width="100%" height="50%" controls>
+            <source src="{{ post.video_file.url }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
         
-        <a href="{% url 'toggle-like' post.pk %}" class="btn">
-            {% if user in post.liked_by.all %}
-                👍 <strong>Liked</strong>
-            {% else %}
-                👍 Like
-            {% endif %}
-            ({{ post.total_likes }})
-        </a>
+        <h2>{{post.title}}</h2>
+        
+        <div class="channel-header" style="display: flex; align-items: center; gap: 15px;">
+            <a href="{% url 'channel-detail' post.channel_name.pk %}">
+                <img src="{{ post.channel_name.userprofile.profile_picture.url }}" width="50" height="50" style="border-radius: 50%;">
+            </a>
+            <div>
+                <strong>{{post.channel_name}}</strong>
+                <p><span id="follower-count">{{ post.channel_name.userprofile.followers.count }}</span> Subscribers</p>
+            </div>
 
-        <a href="{% url 'toggle-dislike' post.pk %}" class="btn">
-            {% if user in post.disliked_by.all %}
-                👎 <strong>Disliked</strong>
-            {% else %}
-                👎 Dislike
-            {% endif %}
-            ({{ post.total_dislikes }})
-        </a>
-    </div>
-    <div class="channel-info">
-        {% if user.is_authenticated and user != post.channel_name %}
-        <a href="{% url 'toggle-subscribe' post.channel_name.id %}" class="btn btn-danger">
-            {% if post.channel_name.userprofile in user.userprofile.following.all %}
-                <button>Unsubscribe</button>
-            {% else %}
-                <button>Subscribe</button>
-            {% endif %}
-        </a>
-        {% endif %}
-    </div>
-    <p>{{ post.channel_name.userprofile.followers.count }} Subscribers</p>
-</div>
-<hr>
-<p>{{ post.description }}</p>
-<hr>
-<h3>Comments</h3>
+            <button id="sub-btn" data-userid="{{ post.channel_name.id }}" class="btn {% if post.channel_name.userprofile in user.userprofile.following.all %}btn-secondary{% else %}btn-danger{% endif %}">
+                <span id="sub-text">
+                    {% if post.channel_name.userprofile in user.userprofile.following.all %}Unsubscribe{% else %}Subscribe{% endif %}
+                </span>
+            </button>
+        </div>
 
-{% if user.is_authenticated %}
-    <form method="post">
-        {% csrf_token %}
-        {{ comment_form.as_p }}
-        <button type="submit" class="btn btn-primary">Post Comment</button>
-    </form>
-{% else %}
-    <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
-{% endif %}
+        <div class="interaction-bar" style="margin: 15px 0;">
+            <button id="like-btn" data-id="{{ post.pk }}" class="btn">
+                <span id="like-icon">{% if user in post.liked_by.all %}👍{% else %}Like{% endif %}</span> 
+                <span id="like-count">{{ post.total_likes }}</span>
+            </button>
 
-<div class="comment-list mt-4">
-    {% for comment in comments %}
-    <div class="comment">
-        <strong>{{ comment.channel_name.username }}</strong>
-        <p>{{ comment.content }}</p>
+            <button id="dislike-btn" data-id="{{ post.pk }}" class="btn">
+                <span id="dislike-icon">{% if user in post.disliked_by.all %}👎{% else %}Dislike{% endif %}</span>
+                <span id="dislike-count">{{ post.total_dislikes }}</span>
+            </button>
+        </div>
+
+        <hr>
+        <p>{{ post.description }}</p>
+        <hr>
+
+        <hr>
+    <hr>
+    <h3>Comments</h3>
+
+    {% if user.is_authenticated %}
+        <form id="comment-form" data-postid="{{ post.pk }}">
+            {% csrf_token %}
+            <textarea name="content" id="comment-content" required></textarea>
+            <button type="submit">Comment</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+    {% endif %}
+
+    <div id="display-comment-list" style="margin-top: 20px;"> 
+        {% for comment in comments %}
+            <div class="comment">
+                <strong>{{ comment.channel_name.username }}</strong>
+                <p>{{ comment.content }}</p>
+            </div>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
-{% endblock content %}
+        <script>
+        console.log("Script loaded and running!");
+
+        // Helper for GET requests (Like, Dislike, Subscribe)
+        async function sendRequest(url) {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            return await response.json();
+        }
+
+        // 1. LIKE & DISLIKE LOGIC
+        const likeBtn = document.getElementById('like-btn');
+        const dislikeBtn = document.getElementById('dislike-btn');
+
+        if(likeBtn) {
+            likeBtn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                sendRequest(`/like/${id}/`).then(data => {
+                    document.getElementById('like-count').innerText = data.likes_count;
+                    document.getElementById('dislike-count').innerText = data.dislikes_count;
+                    this.style.color = data.liked ? 'blue' : 'black';
+                    if(dislikeBtn) dislikeBtn.style.color = 'black';
+                });
+            });
+        }
+
+        if(dislikeBtn) {
+            dislikeBtn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                sendRequest(`/dislike/${id}/`).then(data => {
+                    document.getElementById('dislike-count').innerText = data.dislikes_count;
+                    document.getElementById('like-count').innerText = data.likes_count;
+                    this.style.color = data.disliked ? 'red' : 'black';
+                    if(likeBtn) likeBtn.style.color = 'black';
+                });
+            });
+        }
+
+        // 2. SUBSCRIBE LOGIC (The part that was missing)
+        const subBtn = document.getElementById('sub-btn');
+        if(subBtn) {
+            subBtn.addEventListener('click', function() {
+                const userId = this.dataset.userid;
+                sendRequest(`/subscribe/${userId}/`).then(data => {
+                    if(data.error) return alert(data.error);
+                    
+                    // Update text and follower count
+                    document.getElementById('sub-text').innerText = data.is_subscribed ? 'Unsubscribe' : 'Subscribe';
+                    document.getElementById('follower-count').innerText = data.follower_count;
+                    
+                    // Update button color
+                    this.className = data.is_subscribed ? 'btn btn-secondary' : 'btn btn-danger';
+                });
+            });
+        }
+
+        // 3. COMMENT LOGIC (POST request)
+        const commentForm = document.getElementById('comment-form');
+        if(commentForm) {
+            commentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const postId = this.dataset.postid;
+                const formData = new FormData(this);
+
+                fetch(`/post-comment-ajax/${postId}/`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const list = document.getElementById('display-comment-list');
+                        // Matches the look of your existing comments
+                        const html = `
+                            <div class="comment" style="border-bottom: 1px solid #eee; margin-bottom: 10px;">
+                                <strong>${data.username}</strong>
+                                <small>Just now</small>
+                                <p>${data.content}</p>
+                            </div>`;
+                        list.insertAdjacentHTML('afterbegin', html);
+                        this.reset();
+                    }
+                });
+            });
+        }
+    </script>
+    {% endblock content %}
