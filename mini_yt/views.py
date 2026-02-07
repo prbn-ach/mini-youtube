@@ -159,3 +159,15 @@ class SubscriptionFeedView(LoginRequiredMixin, ListView):
         
         # 3. Filter posts where the author is in that list
         return Post.objects.filter(channel_name__in=subscribed_channels).order_by('-posted_at')   
+def search_view(request):
+    query = request.GET.get('q') # This matches the 'name' attribute in your HTML input
+    results = []
+    
+    if query:
+        # Filter ONLY by title, case-insensitive
+        results = Post.objects.filter(title__icontains=query).order_by('-posted_at')
+    
+    return render(request, 'mini_yt/search_results.html', {
+        'results': results, 
+        'query': query
+    })

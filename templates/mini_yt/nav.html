@@ -9,8 +9,8 @@
     </div>
 
     <div class="nav-center">
-        <form action="{% url 'explore' %}" method="GET">
-            <input type="text" name="q" placeholder="Search title..." style="padding: 5px; width: 300px;">
+        <form action="{% url 'search' %}" method="get" style="display: flex;">
+            <input type="text" name="q" placeholder="Search titles..." value="{{ query }}">
             <button type="submit">🔍</button>
         </form>
     </div>
@@ -19,8 +19,8 @@
         <a href="{% url 'upload' %}" style="margin-right: 15px; text-decoration: none; font-size: 1.2rem;">
             ➕ <span style="font-size: 1rem;">Create</span>
         </a>
-        {% else %}
-        {% endif %}
+    {% else %}
+    {% endif %}
 </div>
     <div class="nav-right">
         {% if user.is_authenticated %}
